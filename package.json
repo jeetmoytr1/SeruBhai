@@ -5,7 +5,7 @@
   "description": "SeruBhai Telegram bot and Mini App starter",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=20" },
+  "engines": { "node": "22.x"
   "dependencies": {
     "better-sqlite3": "^11.8.1",
     "dotenv": "^16.4.7",
