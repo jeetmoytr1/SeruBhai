@@ -1,18 +1,114 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SeruBhai</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serubhai Earn</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f5f6fa;
+ color:#25233b;
+}
+header{
+ background:linear-gradient(135deg,#6c35dc,#a34ce8);
+ color:white;padding:24px 18px;
+ border-radius:0 0 25px 25px;
+}
+header h2{margin:0 0 7px}
+.balance{
+ background:white;color:#29213b;
+ padding:18px;border-radius:16px;
+ margin-top:20px;
+}
+.balance small{color:#777}
+.amount{font-size:30px;font-weight:bold;margin-top:8px}
+.container{padding:18px}
+.section-title{font-size:18px;font-weight:bold;margin:20px 0 12px}
+.grid{
+ display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.item{
+ background:white;padding:20px 10px;
+ border-radius:15px;text-align:center;
+ box-shadow:0 3px 12px #00000008;
+ cursor:pointer;
+}
+.item span{font-size:27px}
+.item p{font-weight:bold;margin-bottom:0}
+.task{
+ background:white;padding:16px;
+ border-radius:14px;margin-bottom:12px;
+ display:flex;justify-content:space-between;
+ align-items:center;
+}
+button{
+ background:#773de0;color:white;border:0;
+ border-radius:9px;padding:10px 15px;
+ font-weight:bold;
+}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:white;display:flex;
+ justify-content:space-around;padding:13px 5px;
+ box-shadow:0 -3px 15px #00000010;
+}
+nav div{text-align:center;font-size:12px;color:#6d39d6}
+main{padding-bottom:80px}
+</style>
 </head>
 <body>
-  <div id="app">
-    <h2>SeruBhai</h2>
-    <p>Loading...</p>
-  </div>
+<header>
+ <h2>👋 Welcome to Serubhai</h2>
+ <div>Earn money by completing tasks!</div>
+ <div class="balance">
+  <small>💰 Total Balance</small>
+  <div class="amount" id="balance">৳ 0.00</div>
+  <small>Available Balance</small>
+ </div>
+</header>
 
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="app.js"></script>
+<main class="container">
+ <div class="section-title">⚡ Quick Menu</div>
+ <div class="grid">
+  <div class="item" onclick="show('Tasks')"><span>📋</span><p>Tasks</p></div>
+  <div class="item" onclick="show('Daily Bonus')"><span>🎁</span><p>Daily Bonus</p></div>
+  <div class="item" onclick="show('Refer & Earn')"><span>👥</span><p>Refer & Earn</p></div>
+  <div class="item" onclick="show('Withdraw')"><span>💳</span><p>Withdraw</p></div>
+  <div class="item" onclick="show('History')"><span>📊</span><p>History</p></div>
+  <div class="item" onclick="show('Support')"><span>🎧</span><p>Support</p></div>
+ </div>
+
+ <div class="section-title">🔥 Available Tasks</div>
+ <div class="task">
+  <div>📢 Join Telegram Channel</div>
+  <button onclick="show('Tasks')">Start</button>
+ </div>
+ <div class="task">
+  <div>🎬 Watch Advertisement</div>
+  <button onclick="show('Tasks')">Start</button>
+ </div>
+</main>
+
+<nav>
+ <div onclick="show('Home')">🏠<br>Home</div>
+ <div onclick="show('Tasks')">📋<br>Tasks</div>
+ <div onclick="show('Wallet')">💰<br>Wallet</div>
+ <div onclick="show('Profile')">👤<br>Profile</div>
+</nav>
+
+<script>
+const tg=window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+function show(page){
+ if(tg?.showAlert) tg.showAlert(page+" section coming soon!");
+ else alert(page+" section coming soon!");
+}
+</script>
 </body>
-</html>
+  </html>
