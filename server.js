@@ -29,6 +29,10 @@ const REQUIRED_TASKS = 5;
 
 if (!TOKEN) throw new Error("BOT_TOKEN is missing.");
 
+if (!Number.isFinite(PORT) || PORT <= 0) {
+  throw new Error("Invalid PORT.");
+}
+
 if (!Number.isFinite(MIN_WITHDRAW) || MIN_WITHDRAW <= 0) {
   throw new Error("Invalid MIN_WITHDRAW.");
 }
@@ -101,7 +105,7 @@ CREATE TABLE IF NOT EXISTS balance_logs (
 );
 `);
 
-// ================= DATABASE MIGRATION =================
+// ================= MIGRATIONS =================
 
 const userColumns = db.prepare("PRAGMA table_info(users)").all();
 
@@ -109,12 +113,6 @@ if (!userColumns.some(c => c.name === "referral_rewarded")) {
   db.exec(`
     ALTER TABLE users
     ADD COLUMN referral_rewarded INTEGER DEFAULT 0
-  `);
-
-  db.exec(`
-    UPDATE users
-    SET referral_rewarded=1
-    WHERE joined_required=1 AND referrer_id IS NOT NULL
   `);
 }
 
@@ -145,12 +143,12 @@ function upsertUser(user, referrerId = null) {
   db.prepare(`
     INSERT INTO users (id, username, first_name, referrer_id)
     VALUES (?, ?, ?, ?)
-  `).run(user.id, user.username || "", user.first_name || "", validRef);
+  `).run(id, user.username || "", user.first_name || "", validRef);
 
   return getUser(id);
 }
 
-// ================= CHANNEL MEMBERSHIP =================
+// ================= CHANNEL CHECK =================
 
 function normalizeChannel(channel) {
   let value = String(channel || "").trim();
@@ -164,13 +162,9 @@ function normalizeChannel(channel) {
 
   if (!value) return "";
 
-  if (/^-?\d+$/.test(value)) {
-    return value;
-  }
+  if (/^-?\d+$/.test(value)) return value;
 
-  if (!value.startsWith("@")) {
-    value = "@" + value;
-  }
+  if (!value.startsWith("@")) value = "@" + value;
 
   return value;
 }
@@ -179,10 +173,7 @@ async function checkChannelMembership(channel, userId) {
   const chatId = normalizeChannel(channel);
 
   if (!chatId) {
-    return {
-      ok: false,
-      error: "Channel username is empty."
-    };
+    return { ok: false, error: "Channel is empty." };
   }
 
   try {
@@ -193,16 +184,12 @@ async function checkChannelMembership(channel, userId) {
 
     const isMember =
       ["member", "administrator", "creator"].includes(member.status) ||
-      (
-        member.status === "restricted" &&
-        member.is_member === true
-      );
+      (member.status === "restricted" && member.is_member === true);
 
     return {
       ok: isMember,
       status: member.status
     };
-
   } catch (err) {
     console.error("TELEGRAM MEMBERSHIP ERROR:", {
       channel: chatId,
@@ -213,7 +200,7 @@ async function checkChannelMembership(channel, userId) {
 
     return {
       ok: false,
-      error: err.description || err.message || "Telegram API error"
+      error: err.description || err.message
     };
   }
 }
@@ -262,9 +249,7 @@ function verifyInitData(initData) {
       !authDate ||
       authDate > now + 60 ||
       now - authDate > 3600
-    ) {
-      return null;
-    }
+    ) return null;
 
     const dataCheckString = [...params.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
@@ -287,14 +272,11 @@ function verifyInitData(initData) {
     if (
       a.length !== b.length ||
       !crypto.timingSafeEqual(a, b)
-    ) {
-      return null;
-    }
+    ) return null;
 
     const userData = JSON.parse(params.get("user") || "null");
 
     return userData && userData.id ? userData : null;
-
   } catch (err) {
     console.error("AUTH VERIFICATION ERROR:", err.message);
     return null;
@@ -342,7 +324,6 @@ async function auth(req, res, next) {
     req.user = getUser(user.id);
 
     next();
-
   } catch (err) {
     console.error("AUTH ERROR:", err);
 
@@ -355,10 +336,7 @@ async function auth(req, res, next) {
 // ================= PUBLIC =================
 
 app.get("/health", (req, res) => {
-  res.json({
-    ok: true,
-    app: "SeruBhai"
-  });
+  res.json({ ok: true, app: "SeruBhai" });
 });
 
 app.get("/api/config", (req, res) => {
@@ -432,7 +410,7 @@ app.get("/api/referral", (req, res) => {
   });
 });
 
-// ================= TASK LIST =================
+// ================= TASKS =================
 
 app.get("/api/tasks", (req, res) => {
   const tasks = db.prepare(`
@@ -456,9 +434,7 @@ app.post("/api/tasks/:id/complete", async (req, res) => {
     const taskId = Number(req.params.id);
 
     if (!Number.isInteger(taskId) || taskId <= 0) {
-      return res.status(400).json({
-        error: "Invalid task ID."
-      });
+      return res.status(400).json({ error: "Invalid task ID." });
     }
 
     const task = db.prepare(`
@@ -466,9 +442,7 @@ app.post("/api/tasks/:id/complete", async (req, res) => {
     `).get(taskId);
 
     if (!task) {
-      return res.status(404).json({
-        error: "Task not found."
-      });
+      return res.status(404).json({ error: "Task not found." });
     }
 
     if (!task.channel || !task.channel.trim()) {
@@ -488,7 +462,6 @@ app.post("/api/tasks/:id/complete", async (req, res) => {
       });
     }
 
-    // Corrected Task Channel Membership Check
     const membership = await checkChannelMembership(
       task.channel,
       req.user.id
@@ -496,13 +469,6 @@ app.post("/api/tasks/:id/complete", async (req, res) => {
 
     if (!membership.ok) {
       if (membership.error) {
-        console.error("TASK CHANNEL CHECK FAILED:", {
-          taskId: task.id,
-          channel: normalizeChannel(task.channel),
-          userId: String(req.user.id),
-          error: membership.error
-        });
-
         return res.status(503).json({
           error: "Channel membership যাচাই করা যাচ্ছে না। Admin-কে জানান।"
         });
@@ -518,9 +484,7 @@ app.post("/api/tasks/:id/complete", async (req, res) => {
         SELECT * FROM tasks WHERE id=? AND active=1
       `).get(task.id);
 
-      if (!currentTask) {
-        throw new Error("Task is no longer available.");
-      }
+      if (!currentTask) throw new Error("Task is no longer available.");
 
       if (
         currentTask.max_users > 0 &&
@@ -592,7 +556,6 @@ app.post("/api/tasks/:id/complete", async (req, res) => {
         ? "Task completed! Referral reward credited."
         : "Task verified successfully!"
     });
-
   } catch (err) {
     console.error("TASK ERROR:", err);
 
@@ -603,9 +566,7 @@ app.post("/api/tasks/:id/complete", async (req, res) => {
     }
 
     if (err.message === "Task limit reached.") {
-      return res.status(400).json({
-        error: err.message
-      });
+      return res.status(400).json({ error: err.message });
     }
 
     return res.status(500).json({
@@ -699,11 +660,8 @@ app.post("/api/withdraw", (req, res) => {
       ok: true,
       message: "Withdrawal request submitted."
     });
-
   } catch (err) {
-    return res.status(400).json({
-      error: err.message
-    });
+    return res.status(400).json({ error: err.message });
   }
 });
 
@@ -720,19 +678,15 @@ app.get("/api/history", (req, res) => {
   res.json({ history });
 });
 
-// ================= ADMIN AUTH =================
+// ================= ADMIN =================
 
 function adminOnly(req, res, next) {
   if (!ADMIN_IDS.includes(String(req.user.id))) {
-    return res.status(403).json({
-      error: "Admin access denied."
-    });
+    return res.status(403).json({ error: "Admin access denied." });
   }
 
   next();
 }
-
-// ================= ADMIN BALANCE =================
 
 app.post("/api/admin/balance", adminOnly, (req, res) => {
   const userId = String(req.body.userId || "").trim();
@@ -747,34 +701,26 @@ app.post("/api/admin/balance", adminOnly, (req, res) => {
   }
 
   if (!["add", "remove"].includes(action)) {
-    return res.status(400).json({
-      error: "Invalid balance action."
-    });
+    return res.status(400).json({ error: "Invalid balance action." });
   }
 
   if (reason.length > 150) {
-    return res.status(400).json({
-      error: "Reason is too long."
-    });
+    return res.status(400).json({ error: "Reason is too long." });
   }
 
   try {
     const tx = db.transaction(() => {
       const target = getUser(userId);
 
-      if (!target) {
-        throw new Error("User not found.");
-      }
+      if (!target) throw new Error("User not found.");
 
       if (action === "add") {
         db.prepare(`
           UPDATE users SET balance=balance+? WHERE id=?
         `).run(amount, userId);
-
       } else {
         const result = db.prepare(`
-          UPDATE users
-          SET balance=balance-?
+          UPDATE users SET balance=balance-?
           WHERE id=? AND balance>=?
         `).run(amount, userId, amount);
 
@@ -797,15 +743,10 @@ app.post("/api/admin/balance", adminOnly, (req, res) => {
       balance: getUser(userId).balance,
       message: "Balance updated successfully."
     });
-
   } catch (err) {
-    res.status(400).json({
-      error: err.message
-    });
+    res.status(400).json({ error: err.message });
   }
 });
-
-// ================= ADMIN BALANCE HISTORY =================
 
 app.get("/api/admin/balance-history", adminOnly, (req, res) => {
   const logs = db.prepare(`
@@ -816,8 +757,6 @@ app.get("/api/admin/balance-history", adminOnly, (req, res) => {
 
   res.json({ logs });
 });
-
-// ================= ADMIN STATS =================
 
 app.get("/api/admin/stats", adminOnly, (req, res) => {
   const users = db.prepare(`
@@ -831,8 +770,6 @@ app.get("/api/admin/stats", adminOnly, (req, res) => {
 
   res.json({ users, pending });
 });
-
-// ================= ADMIN ADD TASK =================
 
 app.post("/api/admin/tasks", adminOnly, (req, res) => {
   const title = String(req.body.title || "").trim();
@@ -867,9 +804,7 @@ app.post("/api/admin/tasks", adminOnly, (req, res) => {
       });
     }
   } catch {
-    return res.status(400).json({
-      error: "Invalid task URL."
-    });
+    return res.status(400).json({ error: "Invalid task URL." });
   }
 
   const result = db.prepare(`
@@ -877,13 +812,8 @@ app.post("/api/admin/tasks", adminOnly, (req, res) => {
     VALUES (?, ?, ?, ?, ?)
   `).run(title, url, channel, reward, maxUsers);
 
-  res.json({
-    ok: true,
-    id: result.lastInsertRowid
-  });
+  res.json({ ok: true, id: result.lastInsertRowid });
 });
-
-// ================= ADMIN WITHDRAWALS =================
 
 app.get("/api/admin/withdrawals", adminOnly, (req, res) => {
   const withdrawals = db.prepare(`
@@ -899,9 +829,7 @@ app.post("/api/admin/withdrawals/:id/status", adminOnly, (req, res) => {
   const status = String(req.body.status || "");
 
   if (!["paid", "rejected"].includes(status)) {
-    return res.status(400).json({
-      error: "Invalid status."
-    });
+    return res.status(400).json({ error: "Invalid status." });
   }
 
   const withdrawal = db.prepare(`
@@ -917,8 +845,7 @@ app.post("/api/admin/withdrawals/:id/status", adminOnly, (req, res) => {
   try {
     const tx = db.transaction(() => {
       const result = db.prepare(`
-        UPDATE withdrawals
-        SET status=?
+        UPDATE withdrawals SET status=?
         WHERE id=? AND status='pending'
       `).run(status, withdrawal.id);
 
@@ -936,15 +863,10 @@ app.post("/api/admin/withdrawals/:id/status", adminOnly, (req, res) => {
     tx();
 
     res.json({ ok: true });
-
   } catch (err) {
-    res.status(400).json({
-      error: err.message
-    });
+    res.status(400).json({ error: err.message });
   }
 });
-
-// ================= ADMIN BAN / UNBAN =================
 
 app.post("/api/admin/users/:id/ban", adminOnly, (req, res) => {
   db.prepare(`
@@ -962,7 +884,7 @@ app.post("/api/admin/users/:id/unban", adminOnly, (req, res) => {
   res.json({ ok: true });
 });
 
-// ================= BOT START =================
+// ================= BOT COMMANDS =================
 
 bot.command("start", async ctx => {
   try {
@@ -1009,17 +931,11 @@ bot.command("start", async ctx => {
       `Welcome to SeruBhai, ${ctx.from.first_name || "User"}!`,
       { reply_markup: keyboard }
     );
-
   } catch (err) {
     console.error("START ERROR:", err);
-
-    await ctx.reply(
-      "Something went wrong. Please try again later."
-    );
+    await ctx.reply("Something went wrong. Please try again later.");
   }
 });
-
-// ================= CHECK JOIN =================
 
 bot.callbackQuery("check_join", async ctx => {
   try {
@@ -1030,7 +946,6 @@ bot.callbackQuery("check_join", async ctx => {
         text: "Please join all required channels.",
         show_alert: true
       });
-
       return;
     }
 
@@ -1048,7 +963,6 @@ bot.callbackQuery("check_join", async ctx => {
     );
 
     await ctx.answerCallbackQuery();
-
   } catch (err) {
     console.error("CHECK JOIN ERROR:", err);
 
@@ -1059,18 +973,41 @@ bot.callbackQuery("check_join", async ctx => {
   }
 });
 
-// ================= BOT ERROR =================
-
 bot.catch(err => {
   console.error("BOT ERROR:", err);
 });
 
 // ================= SERVER START =================
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`SeruBhai server running on port ${PORT}`);
+async function startServer() {
+  const server = app.listen(PORT, "0.0.0.0", () => {
+    console.log(`SeruBhai server running on port ${PORT}`);
+  });
+
+  server.on("error", err => {
+    console.error("EXPRESS SERVER ERROR:", err);
+    process.exit(1);
+  });
+
+  try {
+    await bot.start({
+      onStart: botInfo => {
+        console.log(`Telegram bot started: @${botInfo.username}`);
+      }
+    });
+  } catch (err) {
+    console.error("BOT START ERROR:", err);
+    server.close(() => process.exit(1));
+  }
+}
+
+process.on("unhandledRejection", err => {
+  console.error("UNHANDLED REJECTION:", err);
 });
 
-bot.start().catch(err => {
-  console.error("BOT START ERROR:", err);
+process.on("uncaughtException", err => {
+  console.error("UNCAUGHT EXCEPTION:", err);
+  process.exit(1);
 });
+
+startServer();
