@@ -15,14 +15,14 @@ body {
   width: 100%;
   max-width: 480px;
   margin: auto;
-  padding: 14px;
+  padding: 16px 14px 100px;
 }
 
 h1 {
   color: #39ff70;
   text-align: center;
-  font-size: 25px;
-  margin: 8px 0;
+  font-size: 26px;
+  margin: 12px 0;
 }
 
 h2, h3 {
@@ -31,33 +31,31 @@ h2, h3 {
 
 p {
   color: #b9c8bd;
-  line-height: 1.4;
-  font-size: 13px;
+  line-height: 1.5;
+  font-size: 14px;
 }
 
-.welcome {
-  min-height: auto;
+.welcome, .task-card {
   background: linear-gradient(135deg, #12351f, #101b14);
   border: 1px solid #27e85d;
   border-radius: 16px;
   padding: 16px;
   margin: 14px 0;
+}
+
+.welcome {
   text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
 }
 
 .welcome h2 {
   color: #45ff75;
-  font-size: 28px;
+  font-size: 30px;
 }
 
 .menu {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
   margin: 14px 0;
 }
 
@@ -66,33 +64,30 @@ button {
   color: #001b08;
   border: 1px solid #54ff83;
   border-radius: 12px;
-  padding: 12px 8px;
+  padding: 13px 8px;
   font-size: 14px;
   font-weight: bold;
-  margin: 0;
   width: 100%;
-  min-height: 44px;
+  min-height: 46px;
+  cursor: pointer;
 }
 
 #content {
   background: #101a13;
   border: 1px solid #203d29;
   border-radius: 14px;
-  padding: 12px;
-  margin-top: 12px;
+  padding: 14px;
+  margin-top: 14px;
 }
 
 .task-card {
   background: #17251b;
-  border: 1px solid #285536;
-  border-radius: 12px;
-  padding: 12px;
-  margin: 10px 0;
+  border-color: #285536;
 }
 
 input, select {
   width: 100%;
-  padding: 12px;
+  padding: 13px;
   margin: 7px 0;
   border-radius: 9px;
   border: 1px solid #347b48;
@@ -104,23 +99,39 @@ a {
   color: #55ff82;
 }
 
-@media (max-height: 700px) {
-  #app {
-    padding: 9px;
-  }
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  padding: 9px 5px calc(9px + env(safe-area-inset-bottom));
+  background: #101a13;
+  border-top: 1px solid #285536;
+  z-index: 1000;
+}
 
-  .welcome {
-    padding: 10px;
-    margin: 8px 0;
-  }
+.bottom-nav button {
+  background: transparent;
+  color: #b9c8bd;
+  border: 0;
+  min-height: 55px;
+  padding: 6px 2px;
+  font-size: 12px;
+}
 
-  .menu {
-    gap: 7px;
-    margin: 8px 0;
-  }
+.bottom-nav button.active {
+  color: #45ff75;
+  background: #193c25;
+  border-radius: 10px;
+}
 
-  button {
-    min-height: 38px;
-    padding: 9px 6px;
+@media (max-width: 350px) {
+  .bottom-nav button {
+    font-size: 10px;
   }
-  }
+}
