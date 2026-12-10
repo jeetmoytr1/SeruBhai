@@ -1,656 +1,341 @@
-const app = document.getElementById("app");
 const tg = window.Telegram?.WebApp;
 
-tg?.ready();
-tg?.expand();
+const statusBox = document.getElementById("status");
+const content = document.getElementById("content");
 
-const headers = {
-  "Content-Type": "application/json",
-  "X-Telegram-Init-Data": tg?.initData || ""
-};
+const api = async (path, options = {}) => {
+  if (!tg?.initData) {
+    throw new Error("Please open this Mini App through Telegram.");
+  }
 
-let currentUser = null;
-
-async function api(path, options = {}) {
-  const response = await fetch("/api" + path, {
+  const response = await fetch(`/api/${path}`, {
     ...options,
-    headers: { ...headers, ...(options.headers || {}) }
+    headers: {
+      "Content-Type": "application/json",
+      "x-telegram-init-data": tg.initData,
+      ...(options.headers || {})
+    }
   });
 
-  const data = await response.json().catch(() => ({}));
+  const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.error || "Something went wrong");
+    throw new Error(data.error || "Request failed.");
   }
 
   return data;
+};
+
+function safe(value) {
+  const div = document.createElement("div");
+  div.textContent = String(value ?? "");
+  return div.innerHTML;
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[char]));
+function button(text, action) {
+  return `<button onclick="${action}">${safe(text)}</button>`;
 }
 
-function money(value) {
-  return Number(value || 0).toFixed(2);
-}
+async function loadHome() {
+  const [me, dashboard] = await Promise.all([
+    api("me"),
+    api("dashboard")
+  ]);
 
-function showMessage(message) {
-  alert(message);
-}
+  const user = me.user;
 
-function showError(error) {
-  app.innerHTML = `
-    <h2>SeruBhai</h2>
-    <p>${escapeHTML(error.message)}</p>
-    <button onclick="loadDashboard()">Try Again</button>
+  content.innerHTML = `
+    <div class="card">
+      <h3>Welcome, ${safe(user.first_name || "User")}!</h3>
+      <h2>Balance: ${Number(user.balance).toFixed(2)}</h2>
+      <p>Successful Referrals: ${user.successful_refs}</p>
+      <p>Total Tasks: ${dashboard.totalTasks}</p>
+      <p>Completed Tasks: ${dashboard.completedTasks}</p>
+    </div>
+
+    <div class="card">
+      <h3>Menu</h3>
+      ${button("Tasks", "loadTasks()")}
+      ${button("Videos", "loadVideos()")}
+      ${button("Leaderboard", "loadLeaderboard()")}
+      ${button("Withdraw", "showWithdraw()")}
+      ${button("Withdrawal History", "loadHistory()")}
+      ${button("Refresh", "loadHome()")}
+    </div>
+
+    <div class="card">
+      <h3>Referral</h3>
+      <p>Referral Reward: ${me.minWithdraw ? "See bot settings" : "Available"}</p>
+      <p>Your ID: ${safe(user.id)}</p>
+      <p>Referral Link:</p>
+      <p id="refLink">Loading...</p>
+      ${button("Copy Referral Link", "copyReferral()")}
+    </div>
+
+    ${me.isAdmin ? `
+      <div class="card">
+        <h3>Admin Panel</h3>
+        ${button("Admin Statistics", "loadAdmin()")}
+        ${button("Pending Withdrawals", "loadAdminWithdrawals()")}
+      </div>
+    ` : ""}
   `;
+
+  const username = await getBotUsername();
+  const link = username
+    ? `https://t.me/${username}?start=ref_${user.id}`
+    : `Bot username is not configured`;
+
+  document.getElementById("refLink").textContent = link;
+  window.referralLink = link;
 }
 
-async function loadDashboard() {
-  app.innerHTML = "<h2>Loading SeruBhai...</h2>";
-
+async function getBotUsername() {
   try {
-    currentUser = await api("/me");
-
-    app.innerHTML = `
-      <h1>SERUBHAI</h1>
-      <p>Welcome, ${escapeHTML(currentUser.firstName || currentUser.first_name || "User")}</p>
-
-      <div class="welcome">
-        <h2>৳${money(currentUser.balance)}</h2>
-        <p>Your Available Balance</p>
-      </div>
-
-      <div class="menu">
-        <button onclick="showTasks()">Tasks</button>
-        <button onclick="showWallet()">Wallet</button>
-        <button onclick="showReferral()">Referral</button>
-        <button onclick="showLeaderboard()">Leaderboard</button>
-        <button onclick="showVideos()">Videos</button>
-        ${currentUser.isAdmin ? `<button onclick="showAdmin()">Admin Panel</button>` : ""}
-      </div>
-
-      <div id="content">
-        <h2>Welcome to SeruBhai!</h2>
-        <p>Choose a section above.</p>
-      </div>
-    `;
-  } catch (error) {
-    showError(error);
-  }
-}
-
-// ---------------- USER TASKS ----------------
-
-async function showTasks() {
-  const content = document.getElementById("content");
-  content.innerHTML = "<p>Loading tasks...</p>";
-
-  try {
-    const tasks = await api("/tasks");
-
-    content.innerHTML = `
-      <h2>Available Tasks</h2>
-      ${tasks.map(task => `
-        <div class="task-card">
-          <h3>${escapeHTML(task.title)}</h3>
-          <p>Reward: ৳${money(task.reward)}</p>
-          <p>${task.done ? "Completed" : "Not completed"}</p>
-
-          ${task.done ? "" : `
-            <a href="${escapeHTML(task.url)}" target="_blank" rel="noopener">
-              <button>Join Channel</button>
-            </a>
-            <button onclick="verifyTask(${Number(task.id)})">
-              Verify Task
-            </button>
-          `}
-        </div>
-      `).join("") || "<p>No tasks available.</p>"}
-    `;
-  } catch (error) {
-    content.innerHTML = `<p>${escapeHTML(error.message)}</p>`;
-  }
-}
-
-async function verifyTask(id) {
-  try {
-    await api(`/tasks/${Number(id)}/verify`, { method: "POST" });
-    showMessage("Task verification completed.");
-    await loadDashboard();
-    await showTasks();
-  } catch (error) {
-    showMessage(error.message);
-  }
-}
-
-// ---------------- WALLET ----------------
-
-async function showWallet() {
-  const content = document.getElementById("content");
-  content.innerHTML = "<p>Loading wallet...</p>";
-
-  try {
-    const user = await api("/me");
-    const history = await api("/history");
-
-    content.innerHTML = `
-      <h2>Wallet</h2>
-      <h3>Balance: ৳${money(user.balance)}</h3>
-
-      <p>Minimum withdrawal: ৳110</p>
-      <p>Minimum successful referrals: 5</p>
-
-      <input id="amount" type="number" min="110" placeholder="Amount">
-      <select id="method">
-        <option value="bKash">bKash</option>
-        <option value="Nagad">Nagad</option>
-      </select>
-      <input id="account" type="text" placeholder="Payment account number">
-
-      <button onclick="withdrawMoney()">Request Withdrawal</button>
-
-      <h3>Withdrawal History</h3>
-      ${history.map(item => `
-        <p>৳${money(item.amount)} - ${escapeHTML(item.status)}</p>
-      `).join("") || "<p>No withdrawal history.</p>"}
-    `;
-  } catch (error) {
-    content.innerHTML = `<p>${escapeHTML(error.message)}</p>`;
-  }
-}
-
-async function withdrawMoney() {
-  try {
-    const amount = document.getElementById("amount").value;
-    const method = document.getElementById("method").value;
-    const account = document.getElementById("account").value.trim();
-
-    if (!amount || Number(amount) < 110) {
-      return showMessage("Minimum withdrawal is ৳110.");
-    }
-
-    if (!account) {
-      return showMessage("Please enter your payment account number.");
-    }
-
-    await api("/withdraw", {
-      method: "POST",
-      body: JSON.stringify({ amount, method, account })
-    });
-
-    showMessage("Request submitted for admin review.");
-    await loadDashboard();
-    await showWallet();
-  } catch (error) {
-    showMessage(error.message);
-  }
-}
-
-// ---------------- REFERRAL ----------------
-
-async function showReferral() {
-  const content = document.getElementById("content");
-
-  try {
-    const user = await api("/me");
-
-    content.innerHTML = `
-      <h2>Invite Friends</h2>
-      <p>Successful Referrals: ${Number(user.successfulRefs || 0)}</p>
-      <p>Referral Reward: ৳10</p>
-
-      <input id="refLink" value="${escapeHTML(user.referralLink || "")}" readonly>
-
-      <button onclick="copyReferral()">Copy Referral Link</button>
-    `;
-  } catch (error) {
-    content.innerHTML = `<p>${escapeHTML(error.message)}</p>`;
+    const config = await api("config");
+    return config.botUsername || "";
+  } catch {
+    return "";
   }
 }
 
 async function copyReferral() {
-  const link = document.getElementById("refLink").value;
-
+  if (!window.referralLink) return;
   try {
-    await navigator.clipboard.writeText(link);
-    showMessage("Referral link copied!");
+    await navigator.clipboard.writeText(window.referralLink);
+    alert("Referral link copied.");
   } catch {
-    showMessage("Could not copy the link. Please copy it manually.");
+    alert(window.referralLink);
   }
 }
 
-// ---------------- LEADERBOARD ----------------
+async function loadTasks() {
+  const result = await api("tasks");
 
-async function showLeaderboard() {
-  const content = document.getElementById("content");
-  content.innerHTML = "<p>Loading leaderboard...</p>";
-
-  try {
-    const users = await api("/leaderboard");
-
-    content.innerHTML = `
-      <h2>Top 10 Referrers</h2>
-      ${users.map((user, index) => `
-        <p>
-          ${index + 1}. ${escapeHTML(user.first_name || "User")}
-          - ${Number(user.successful_refs || 0)} referrals
-        </p>
-      `).join("") || "<p>No users yet.</p>"}
-    `;
-  } catch (error) {
-    content.innerHTML = `<p>${escapeHTML(error.message)}</p>`;
-  }
-}
-
-// ---------------- VIDEOS ----------------
-
-async function showVideos() {
-  const content = document.getElementById("content");
-  content.innerHTML = "<p>Loading videos...</p>";
-
-  try {
-    const videos = await api("/videos");
-
-    content.innerHTML = `
-      <h2>Videos</h2>
-      ${videos.map(video => `
-        <div class="task-card">
-          <h3>${escapeHTML(video.title)}</h3>
-          <a href="${escapeHTML(video.url)}" target="_blank" rel="noopener">
-            Watch Video
-          </a>
+  content.innerHTML = `
+    <div class="card">
+      <h3>Available Tasks</h3>
+      ${result.tasks.length ? result.tasks.map(task => `
+        <div class="card">
+          <h4>${safe(task.title)}</h4>
+          <p>Reward: ${task.reward}</p>
+          ${
+            task.done
+              ? "<p>Completed</p>"
+              : `
+                <button onclick="openTask('${encodeURIComponent(task.url)}')">
+                  Open Task
+                </button>
+                <button onclick="completeTask(${task.id})">
+                  Claim Task
+                </button>
+              `
+          }
         </div>
-      `).join("") || "<p>No videos available.</p>"}
-    `;
-  } catch (error) {
-    content.innerHTML = `<p>${escapeHTML(error.message)}</p>`;
+      `).join("") : "<p>No tasks available.</p>"}
+      ${button("Back", "loadHome()")}
+    </div>
+  `;
+}
+
+function openTask(url) {
+  const link = decodeURIComponent(url);
+  if (tg?.openLink) {
+    tg.openLink(link);
+  } else {
+    window.open(link, "_blank");
   }
 }
 
-// ================= ADMIN PANEL =================
-
-async function showAdmin() {
-  const content = document.getElementById("content");
-  content.innerHTML = "<h2>Loading Admin Panel...</h2>";
+async function completeTask(id) {
+  if (!confirm("Have you completed this task?")) return;
 
   try {
-    const summary = await api("/admin/summary");
-
-    content.innerHTML = `
-      <h2>Admin Panel</h2>
-
-      <div class="task-card">
-        <h3>Dashboard Summary</h3>
-        <p>Total Users: ${Number(summary.totalUsers || summary.users || 0)}</p>
-        <p>Total Tasks: ${Number(summary.totalTasks || summary.tasks || 0)}</p>
-        <p>Pending Withdrawals: ${Number(summary.pendingWithdrawals || 0)}</p>
-      </div>
-
-      <div class="menu">
-        <button onclick="adminUsers()">Users</button>
-        <button onclick="adminWithdrawals()">Withdrawals</button>
-        <button onclick="adminTasks()">Manage Tasks</button>
-        <button onclick="adminVideos()">Manage Videos</button>
-        ${currentUser?.isMainAdmin ? `<button onclick="adminAdmins()">Manage Admins</button>` : ""}
-      </div>
-
-      <div id="adminContent">
-        <p>Select an admin section.</p>
-      </div>
-    `;
-  } catch (error) {
-    content.innerHTML = `<h2>Admin Panel</h2><p>${escapeHTML(error.message)}</p>`;
-  }
-}
-
-// ---------------- ADMIN: USERS ----------------
-
-async function adminUsers() {
-  const box = document.getElementById("adminContent");
-  box.innerHTML = "<p>Loading users...</p>";
-
-  try {
-    const users = await api("/admin/users");
-
-    box.innerHTML = `
-      <h3>User Management</h3>
-
-      ${users.map(user => {
-        const id = Number(user.id || user.user_id);
-        const banned = Boolean(user.is_banned || user.banned);
-
-        return `
-          <div class="task-card">
-            <p><b>${escapeHTML(user.first_name || user.firstName || "User")}</b></p>
-            <p>User ID: ${id}</p>
-            <p>Balance: ৳${money(user.balance)}</p>
-            <p>Status: ${banned ? "Banned" : "Active"}</p>
-
-            <input id="balance-${id}" type="number" min="0" placeholder="Amount">
-
-            <button onclick="adminChangeBalance(${id}, 'add')">
-              Add Balance
-            </button>
-
-            <button onclick="adminChangeBalance(${id}, 'remove')">
-              Remove Balance
-            </button>
-
-            <button onclick="adminBanUser(${id}, ${!banned})">
-              ${banned ? "Unban User" : "Ban User"}
-            </button>
-          </div>
-        `;
-      }).join("") || "<p>No users found.</p>"}
-    `;
-  } catch (error) {
-    box.innerHTML = `<p>${escapeHTML(error.message)}</p>`;
-  }
-}
-
-async function adminChangeBalance(userId, action) {
-  try {
-    const amount = document.getElementById(`balance-${userId}`).value;
-
-    if (!amount || Number(amount) <= 0) {
-      return showMessage("Enter a valid amount.");
-    }
-
-    await api(`/admin/users/${encodeURIComponent(userId)}/balance`, {
+    const result = await api(`tasks/${id}/complete`, {
       method: "POST",
-      body: JSON.stringify({ amount: Number(amount), action })
+      body: JSON.stringify({})
     });
 
-    showMessage("Balance updated.");
-    await adminUsers();
+    alert(`Task completed. Reward: ${result.reward}`);
+    await loadTasks();
   } catch (error) {
-    showMessage(error.message);
+    alert(error.message);
   }
 }
 
-async function adminBanUser(userId, banned) {
+async function loadVideos() {
+  const result = await api("videos");
+
+  content.innerHTML = `
+    <div class="card">
+      <h3>Videos</h3>
+      ${
+        result.videos.length
+          ? result.videos.map(video => `
+            <div class="card">
+              <h4>${safe(video.title)}</h4>
+              <button onclick="openTask('${encodeURIComponent(video.url)}')">
+                Watch Video
+              </button>
+            </div>
+          `).join("")
+          : "<p>No videos available.</p>"
+      }
+      ${button("Back", "loadHome()")}
+    </div>
+  `;
+}
+
+async function loadLeaderboard() {
+  const result = await api("leaderboard");
+
+  content.innerHTML = `
+    <div class="card">
+      <h3>Leaderboard</h3>
+      ${
+        result.users.map((user, index) => `
+          <p>${index + 1}. ${safe(user.first_name || user.username || "User")}
+          — ${user.successful_refs} referrals</p>
+        `).join("") || "No users yet."
+      }
+      ${button("Back", "loadHome()")}
+    </div>
+  `;
+}
+
+function showWithdraw() {
+  content.innerHTML = `
+    <div class="card">
+      <h3>Withdraw Request</h3>
+      <input id="amount" type="number" placeholder="Amount">
+      <select id="method">
+        <option value="bKash">bKash</option>
+        <option value="Nagad">Nagad</option>
+      </select>
+      <input id="account" type="text" placeholder="Account number">
+      ${button("Submit Request", "submitWithdraw()")}
+      ${button("Back", "loadHome()")}
+    </div>
+  `;
+}
+
+async function submitWithdraw() {
+  const amount = Number(document.getElementById("amount").value);
+  const method = document.getElementById("method").value;
+  const account = document.getElementById("account").value.trim();
+
+  if (!amount || !account) {
+    alert("Enter amount and account details.");
+    return;
+  }
+
   try {
-    await api(`/admin/users/${encodeURIComponent(userId)}/ban`, {
+    const result = await api("withdraw", {
       method: "POST",
-      body: JSON.stringify({ banned })
+      body: JSON.stringify({ amount, method, account })
     });
 
-    showMessage(banned ? "User banned." : "User unbanned.");
-    await adminUsers();
+    alert(result.message);
+    await loadHome();
   } catch (error) {
-    showMessage(error.message);
+    alert(error.message);
   }
 }
 
-// ---------------- ADMIN: WITHDRAWALS ----------------
+async function loadHistory() {
+  const result = await api("history");
 
-async function adminWithdrawals() {
-  const box = document.getElementById("adminContent");
-  box.innerHTML = "<p>Loading withdrawal requests...</p>";
+  content.innerHTML = `
+    <div class="card">
+      <h3>Withdrawal History</h3>
+      ${
+        result.history.map(item => `
+          <p>${item.amount} — ${safe(item.method)} — ${safe(item.status)}</p>
+        `).join("") || "<p>No withdrawal history.</p>"
+      }
+      ${button("Back", "loadHome()")}
+    </div>
+  `;
+}
 
-  try {
-    const requests = await api("/admin/withdrawals");
+async function loadAdmin() {
+  const result = await api("admin/stats");
 
-    box.innerHTML = `
+  content.innerHTML = `
+    <div class="card">
+      <h3>Admin Statistics</h3>
+      <p>Total Users: ${result.users}</p>
+      <p>Pending Withdrawals: ${result.pending}</p>
+      ${button("Back", "loadHome()")}
+    </div>
+  `;
+}
+
+async function loadAdminWithdrawals() {
+  const result = await api("admin/withdrawals");
+
+  content.innerHTML = `
+    <div class="card">
       <h3>Withdrawal Requests</h3>
-
-      ${requests.map(item => `
-        <div class="task-card">
-          <p>User ID: ${Number(item.user_id)}</p>
-          <p>Amount: ৳${money(item.amount)}</p>
-          <p>Method: ${escapeHTML(item.method)}</p>
-          <p>Account: ${escapeHTML(item.account)}</p>
-          <p>Status: ${escapeHTML(item.status)}</p>
-
-          ${item.status === "pending" ? `
-            <button onclick="adminWithdrawalStatus(${Number(item.id)}, 'paid')">
-              Mark Paid
-            </button>
-
-            <button onclick="adminWithdrawalStatus(${Number(item.id)}, 'rejected')">
-              Reject Request
-            </button>
-          ` : ""}
-        </div>
-      `).join("") || "<p>No withdrawal requests.</p>"}
-    `;
-  } catch (error) {
-    box.innerHTML = `<p>${escapeHTML(error.message)}</p>`;
-  }
+      ${
+        result.withdrawals.map(item => `
+          <div class="card">
+            <p>User: ${safe(item.user_id)}</p>
+            <p>Amount: ${item.amount}</p>
+            <p>Method: ${safe(item.method)}</p>
+            <p>Status: ${safe(item.status)}</p>
+            ${
+              item.status === "pending" ? `
+                <button onclick="updateWithdrawal(${item.id}, 'paid')">
+                  Mark Paid
+                </button>
+                <button onclick="updateWithdrawal(${item.id}, 'rejected')">
+                  Reject
+                </button>
+              ` : ""
+            }
+          </div>
+        `).join("") || "No withdrawal requests."
+      }
+      ${button("Back", "loadHome()")}
+    </div>
+  `;
 }
 
-async function adminWithdrawalStatus(id, status) {
-  const message = status === "paid"
-    ? "Have you actually completed this payout?"
-    : "Reject this withdrawal request?";
-
-  if (!confirm(message)) return;
-
+async function updateWithdrawal(id, status) {
   try {
-    await api(`/admin/withdrawals/${Number(id)}/status`, {
+    await api(`admin/withdrawals/${id}/status`, {
       method: "POST",
       body: JSON.stringify({ status })
     });
 
-    showMessage("Withdrawal status updated.");
-    await adminWithdrawals();
+    alert("Withdrawal status updated.");
+    await loadAdminWithdrawals();
   } catch (error) {
-    showMessage(error.message);
+    alert(error.message);
   }
 }
 
-// ---------------- ADMIN: TASKS ----------------
-
-async function adminTasks() {
-  const box = document.getElementById("adminContent");
-  box.innerHTML = "<p>Loading tasks...</p>";
+async function init() {
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
 
   try {
-    const tasks = await api("/tasks");
-
-    box.innerHTML = `
-      <h3>Add New Task</h3>
-
-      <input id="taskTitle" placeholder="Task title">
-      <input id="taskChannel" placeholder="Channel username e.g. @mychannel">
-      <input id="taskUrl" placeholder="Telegram channel link">
-      <input id="taskReward" type="number" min="0" placeholder="Reward">
-      <input id="taskLimit" type="number" min="1" placeholder="Participant limit">
-
-      <button onclick="adminAddTask()">Add Task</button>
-
-      <h3>Existing Tasks</h3>
-
-      ${tasks.map(task => `
-        <div class="task-card">
-          <p><b>${escapeHTML(task.title)}</b></p>
-          <p>Reward: ৳${money(task.reward)}</p>
-          <p>Completed: ${Number(task.completed || 0)}</p>
-          <button onclick="adminDeleteTask(${Number(task.id)})">
-            Delete Task
-          </button>
-        </div>
-      `).join("") || "<p>No tasks available.</p>"}
+    statusBox.textContent = "Loading SeruBhai...";
+    await loadHome();
+    statusBox.textContent = "Connected successfully.";
+  } catch (error) {
+    statusBox.textContent = "Unable to Load";
+    content.innerHTML = `
+      <div class="card">
+        <h3>⚠️ Unable to Load</h3>
+        <p>${safe(error.message)}</p>
+        ${button("Try Again", "init()")}
+      </div>
     `;
-  } catch (error) {
-    box.innerHTML = `<p>${escapeHTML(error.message)}</p>`;
   }
 }
 
-async function adminAddTask() {
-  try {
-    const title = document.getElementById("taskTitle").value.trim();
-    const channel = document.getElementById("taskChannel").value.trim();
-    const url = document.getElementById("taskUrl").value.trim();
-    const reward = Number(document.getElementById("taskReward").value);
-    const maxUsers = Number(document.getElementById("taskLimit").value);
-
-    if (!title || !channel || !url || reward <= 0 || maxUsers <= 0) {
-      return showMessage("Please fill in all task fields correctly.");
-    }
-
-    await api("/admin/tasks", {
-      method: "POST",
-      body: JSON.stringify({ title, channel, url, reward, maxUsers })
-    });
-
-    showMessage("Task added.");
-    await adminTasks();
-  } catch (error) {
-    showMessage(error.message);
-  }
-}
-
-async function adminDeleteTask(id) {
-  if (!confirm("Delete this task?")) return;
-
-  try {
-    await api(`/admin/tasks/${Number(id)}`, { method: "DELETE" });
-    showMessage("Task deleted.");
-    await adminTasks();
-  } catch (error) {
-    showMessage(error.message);
-  }
-}
-
-// ---------------- ADMIN: VIDEOS ----------------
-
-async function adminVideos() {
-  const box = document.getElementById("adminContent");
-  box.innerHTML = "<p>Loading videos...</p>";
-
-  try {
-    const videos = await api("/videos");
-
-    box.innerHTML = `
-      <h3>Add Video Link</h3>
-
-      <input id="videoTitle" placeholder="Video title">
-      <input id="videoUrl" placeholder="Video URL">
-
-      <button onclick="adminAddVideo()">Add Video</button>
-
-      <h3>Existing Videos</h3>
-
-      ${videos.map(video => `
-        <div class="task-card">
-          <p>${escapeHTML(video.title)}</p>
-          <button onclick="adminDeleteVideo(${Number(video.id)})">
-            Delete Video
-          </button>
-        </div>
-      `).join("") || "<p>No videos available.</p>"}
-    `;
-  } catch (error) {
-    box.innerHTML = `<p>${escapeHTML(error.message)}</p>`;
-  }
-}
-
-async function adminAddVideo() {
-  try {
-    const title = document.getElementById("videoTitle").value.trim();
-    const url = document.getElementById("videoUrl").value.trim();
-
-    if (!title || !url) {
-      return showMessage("Enter video title and URL.");
-    }
-
-    await api("/admin/videos", {
-      method: "POST",
-      body: JSON.stringify({ title, url })
-    });
-
-    showMessage("Video added.");
-    await adminVideos();
-  } catch (error) {
-    showMessage(error.message);
-  }
-}
-
-async function adminDeleteVideo(id) {
-  if (!confirm("Delete this video?")) return;
-
-  try {
-    await api(`/admin/videos/${Number(id)}`, { method: "DELETE" });
-    showMessage("Video deleted.");
-    await adminVideos();
-  } catch (error) {
-    showMessage(error.message);
-  }
-}
-
-// ---------------- MAIN ADMIN: ADMINS ----------------
-
-async function adminAdmins() {
-  const box = document.getElementById("adminContent");
-  box.innerHTML = "<p>Loading admins...</p>";
-
-  try {
-    const admins = await api("/admin/admins");
-
-    box.innerHTML = `
-      <h3>Manage Admins</h3>
-
-      <input id="newAdminId" type="number" placeholder="New admin Telegram ID">
-      <button onclick="adminAddAdmin()">Add Admin</button>
-
-      <h3>Current Admins</h3>
-
-      ${admins.map(admin => `
-        <div class="task-card">
-          <p>Admin ID: ${Number(admin.user_id || admin.id)}</p>
-          <button onclick="adminRemoveAdmin(${Number(admin.user_id || admin.id)})">
-            Remove Admin
-          </button>
-        </div>
-      `).join("") || "<p>No admins found.</p>"}
-    `;
-  } catch (error) {
-    box.innerHTML = `<p>${escapeHTML(error.message)}</p>`;
-  }
-}
-
-async function adminAddAdmin() {
-  try {
-    const userId = Number(document.getElementById("newAdminId").value);
-
-    if (!Number.isSafeInteger(userId) || userId <= 0) {
-      return showMessage("Enter a valid Telegram user ID.");
-    }
-
-    await api("/admin/admins", {
-      method: "POST",
-      body: JSON.stringify({ userId })
-    });
-
-    showMessage("Admin added.");
-    await adminAdmins();
-  } catch (error) {
-    showMessage(error.message);
-  }
-}
-
-async function adminRemoveAdmin(userId) {
-  if (!confirm("Remove this admin?")) return;
-
-  try {
-    await api(`/admin/admins/${encodeURIComponent(userId)}`, {
-      method: "DELETE"
-    });
-
-    showMessage("Admin removed.");
-    await adminAdmins();
-  } catch (error) {
-    showMessage(error.message);
-  }
-}
-
-// Start app
-loadDashboard();
+init();
