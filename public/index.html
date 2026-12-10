@@ -1,313 +1,228 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>SeruBhai Earn</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-:root{
- --p:#7138dc;--p2:#9b55ed;--bg:#f6f5fb;
- --white:#fff;--text:#28243a;--muted:#918ba0;
- --green:#16a36b;--red:#e44c65;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
- font-family:Arial,sans-serif;padding-bottom:85px}
-button,input,select{font:inherit}
-button{cursor:pointer}
-.header{
- background:linear-gradient(135deg,#6530cf,#a54ce9);
- color:white;padding:23px 17px 25px;
- border-radius:0 0 25px 25px
-}
-.profile{display:flex;align-items:center;justify-content:space-between}
-.user{display:flex;align-items:center;gap:11px}
-.avatar{width:45px;height:45px;border-radius:50%;
- background:#ffffff35;display:grid;place-items:center;
- font-size:23px;border:1px solid #ffffff60}
-.user small{opacity:.8;font-size:12px}
-.user h3{margin:5px 0;font-size:17px}
-.balance{
- background:#fff;color:#302345;border-radius:19px;
- padding:19px;margin-top:22px;
- box-shadow:0 7px 20px #35106c25
-}
-.balance-label{color:#81768f;font-size:12px}
-.balance-amount{font-size:32px;font-weight:800;margin:10px 0}
-.balance-bottom{display:flex;justify-content:space-between;
- align-items:center;color:#8b8198;font-size:12px}
-.pill{background:#eee5ff;color:var(--p);
- padding:8px 13px;border-radius:9px;font-weight:bold;
- border:0}
-.container{padding:16px}
-.page{display:none}
-.page.active{display:block}
-.section-title{display:flex;justify-content:space-between;
- align-items:center;margin:22px 0 13px}
-.section-title h3{margin:0;font-size:17px}
-.muted{color:var(--muted);font-size:12px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-.stat{background:white;padding:15px;border-radius:15px;
- box-shadow:0 3px 12px #25134b08}
-.stat-icon{font-size:22px}
-.stat small{display:block;color:var(--muted);margin:10px 0 5px}
-.stat strong{font-size:19px}
-.menu{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.menu-item{background:white;border-radius:14px;padding:13px 3px;
- text-align:center;cursor:pointer}
-.menu-item span{font-size:23px}
-.menu-item p{font-size:11px;font-weight:bold;margin:8px 0 0}
-.card{background:white;border-radius:15px;padding:16px;
- margin-bottom:12px;box-shadow:0 3px 12px #25134b08}
-.task{display:flex;align-items:center;gap:10px}
-.task-icon{width:43px;height:43px;border-radius:12px;
- background:#f0e8ff;display:grid;place-items:center;font-size:21px}
-.task-info{flex:1;min-width:0}
-.task-info h4{margin:0 0 6px;font-size:13px}
-.task-info small{color:var(--muted);font-size:11px}
-.btn{background:var(--p);color:white;border:0;
- padding:11px 14px;border-radius:10px;font-weight:bold}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn.full{width:100%;padding:14px}
-.btn.light{background:#eee7ff;color:var(--p)}
-.btn.green{background:var(--green)}
-.page-title{font-size:21px;font-weight:bold;margin:9px 0 18px}
-.input{width:100%;padding:13px;border:1px solid #e7e1ef;
- border-radius:10px;margin:7px 0 13px;background:white;
- outline:none}
-.input:focus{border-color:var(--p)}
-label{font-size:12px;font-weight:bold;color:#625b70}
-.row{display:flex;justify-content:space-between;align-items:center}
-.list-row{padding:13px 0;border-bottom:1px solid #f0edf5}
-.list-row:last-child{border:0}
-.status{font-size:11px;font-weight:bold;padding:5px 9px;
- border-radius:20px;background:#fff0d9;color:#a66a00}
-.status.paid{background:#e1f7ed;color:#16865a}
-.status.rejected{background:#ffe8ed;color:#d83d5b}
-.empty{text-align:center;padding:25px 10px;color:var(--muted);font-size:13px}
-nav{position:fixed;bottom:0;left:0;right:0;height:72px;
- background:white;display:flex;justify-content:space-around;
- align-items:center;box-shadow:0 -3px 16px #28104c12;
- z-index:20;padding-bottom:env(safe-area-inset-bottom)}
-nav button{border:0;background:none;color:#9992a8;
- display:flex;flex-direction:column;align-items:center;
- gap:5px;font-size:10px;min-width:50px}
-nav button span{font-size:21px}
-nav button.active{color:var(--p);font-weight:bold}
-.notice{background:#fff4d9;color:#85600c;padding:12px;
- border-radius:11px;font-size:12px;margin-bottom:13px}
-.hidden{display:none!important}
-#toast{position:fixed;bottom:85px;left:50%;
- transform:translateX(-50%);background:#29213c;color:white;
- padding:12px 17px;border-radius:10px;font-size:13px;
- z-index:99;display:none;max-width:90%;text-align:center}
-a{color:var(--p);text-decoration:none}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SeruBhai</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{
+      margin:0;background:#0b1020;color:#fff;
+      font-family:Arial,sans-serif;padding-bottom:85px
+    }
+    header{
+      padding:20px;background:#151d32;
+      border-bottom:1px solid #29334d
+    }
+    header h2{margin:0 0 5px;color:#55e6a5}
+    header p{margin:0;color:#aab5ca;font-size:13px}
+    .container{padding:15px;max-width:650px;margin:auto}
+    .card{
+      background:#151d32;border:1px solid #29334d;
+      padding:16px;border-radius:15px;margin-bottom:13px
+    }
+    .balance{
+      background:linear-gradient(135deg,#087e68,#155d8b);
+      border:0
+    }
+    .balance h1{font-size:32px;margin:10px 0}
+    .muted{color:#aab5ca;font-size:13px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .stat{background:#202b43;padding:13px;border-radius:12px}
+    .stat strong{display:block;font-size:21px;margin-top:7px}
+    button{
+      border:0;border-radius:9px;padding:12px 15px;
+      background:#20c997;color:#071b19;font-weight:bold;
+      cursor:pointer
+    }
+    button.secondary{background:#293751;color:white}
+    button.danger{background:#d94c60;color:white}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    input,select{
+      width:100%;padding:13px;margin:7px 0 13px;
+      border-radius:9px;border:1px solid #394765;
+      background:#0d1628;color:white;outline:none
+    }
+    label{font-size:13px;color:#bdc9dc}
+    .task-title{font-size:16px;font-weight:bold;margin-bottom:8px}
+    .task-info{font-size:13px;color:#aab5ca;margin:7px 0}
+    .task-actions{display:flex;gap:8px;margin-top:12px}
+    .task-actions button{flex:1}
+    .nav{
+      position:fixed;bottom:0;left:0;right:0;
+      background:#151d32;border-top:1px solid #29334d;
+      display:flex;justify-content:space-around;
+      padding:9px 3px;z-index:10
+    }
+    .nav button{
+      background:transparent;color:#b7c2d6;
+      padding:8px 5px;font-size:11px
+    }
+    .nav button.active{color:#55e6a5}
+    .page{display:none}
+    .page.active{display:block}
+    .section-title{font-size:19px;margin:5px 0 15px}
+    .hidden{display:none!important}
+    .notice{
+      padding:12px;border-radius:10px;
+      background:#26354c;color:#d5e2f5;
+      font-size:13px;margin-bottom:12px
+    }
+    .status{font-size:12px;color:#55e6a5}
+    .row-between{
+      display:flex;justify-content:space-between;
+      align-items:center;gap:10px
+    }
+    .small-btn{padding:8px 11px;font-size:12px}
+    .empty{text-align:center;color:#aab5ca;padding:20px}
+    .admin-tag{color:#55e6a5;font-size:12px}
+  </style>
 </head>
+
 <body>
-
-<div id="toast"></div>
-
-<header class="header">
- <div class="profile">
-  <div class="user">
-   <div class="avatar">👤</div>
-   <div>
-    <small>Welcome back!</small>
-    <h3 id="username">SeruBhai User</h3>
-   </div>
-  </div>
-  <div style="font-size:22px">💜</div>
- </div>
-
- <div class="balance">
-  <div class="balance-label">💰 TOTAL AVAILABLE BALANCE</div>
-  <div class="balance-amount" id="balance">৳ 0.00</div>
-  <div class="balance-bottom">
-   <span>SeruBhai Wallet</span>
-   <button class="pill" onclick="openPage('wallet')">Withdraw →</button>
-  </div>
- </div>
+<header>
+  <h2>SeruBhai 🚀</h2>
+  <p id="welcome">স্বাগতম!</p>
 </header>
 
-<main class="container">
+<div class="container">
 
-<!-- HOME -->
-<section class="page active" id="home">
- <div class="section-title"><h3>📊 My Statistics</h3></div>
- <div class="stats">
-  <div class="stat">
-   <div class="stat-icon">💵</div>
-   <small>Total Earned</small>
-   <strong id="earned">৳ 0.00</strong>
-  </div>
-  <div class="stat">
-   <div class="stat-icon">👥</div>
-   <small>Successful Referrals</small>
-   <strong id="refs">0</strong>
-  </div>
-  <div class="stat">
-   <div class="stat-icon">📋</div>
-   <small>Completed Tasks</small>
-   <strong id="completed">0</strong>
-  </div>
-  <div class="stat">
-   <div class="stat-icon">💳</div>
-   <small>Total Withdrawn</small>
-   <strong id="withdrawn">৳ 0.00</strong>
-  </div>
- </div>
-<div class="card">
-  <h3>➕ Add New Task</h3>
+  <!-- HOME -->
+  <section id="home" class="page active">
+    <div class="card balance">
+      <div class="muted">তোমার বর্তমান ব্যালেন্স</div>
+      <h1 id="balance">৳0.00</h1>
+      <div class="muted">SeruBhai Rewards</div>
+    </div>
 
-  <label>Task Title</label>
-  <input class="input" id="newTaskTitle"
-    placeholder="Task name">
+    <div class="grid">
+      <div class="stat">
+        <span class="muted">Completed Tasks</span>
+        <strong id="completedTasks">0</strong>
+      </div>
+      <div class="stat">
+        <span class="muted">Successful Referrals</span>
+        <strong id="referrals">0</strong>
+      </div>
+    </div>
 
-  <label>Task Link</label>
-  <input class="input" id="newTaskUrl"
-    placeholder="https://t.me/channel">
+    <div class="card" style="margin-top:13px">
+      <h3>স্বাগতম SeruBhai-তে!</h3>
+      <p class="muted">Task সম্পন্ন করে Reward সংগ্রহ করো। প্রতিটি Task-এর নিয়ম মেনে কাজ করতে হবে।</p>
+      <button onclick="openPage('tasks')">Task দেখো</button>
+    </div>
+  </section>
 
-  <label>Reward (BDT)</label>
-  <input class="input" id="newTaskReward"
-    type="number" placeholder="5">
+  <!-- TASKS -->
+  <section id="tasks" class="page">
+    <h3 class="section-title">Available Tasks 📋</h3>
+    <div id="taskList"><div class="empty">Loading...</div></div>
+  </section>
 
-  <label>Channel Username (Optional)</label>
-  <input class="input" id="newTaskChannel"
-    placeholder="@channel">
+  <!-- REFERRAL -->
+  <section id="referral" class="page">
+    <h3 class="section-title">Referral System 👥</h3>
+    <div class="card">
+      <h3>তোমার Referral Link</h3>
+      <p class="muted">বন্ধুদের সঙ্গে লিংক শেয়ার করতে পারো।</p>
+      <input id="refLink" readonly>
+      <button onclick="copyReferral()">Copy Link</button>
+    </div>
+    <div class="card">
+      <div class="muted">Successful Referrals</div>
+      <h2 id="refCount">0</h2>
+    </div>
+  </section>
 
-  <button class="btn full" onclick="addTask()">
-    Add Task
-  </button>
-   </div>
- <div class="section-title"><h3>⚡ Quick Menu</h3></div>
- <div class="menu">
-  <div class="menu-item" onclick="openPage('tasks')"><span>📋</span><p>Tasks</p></div>
-  <div class="menu-item" onclick="openPage('refer')"><span>👥</span><p>Refer</p></div>
-  <div class="menu-item" onclick="openPage('wallet')"><span>💳</span><p>Withdraw</p></div>
-  <div class="menu-item" onclick="openPage('history')"><span>📜</span><p>History</p></div>
- </div>
+  <!-- WITHDRAW -->
+  <section id="withdraw" class="page">
+    <h3 class="section-title">Withdraw 💸</h3>
+    <div class="card">
+      <div class="notice">Minimum Withdrawal: <b id="minWithdraw">৳0</b></div>
 
- <div class="section-title">
-  <h3>🔥 Latest Tasks</h3>
-  <a href="#" onclick="openPage('tasks');return false">View All →</a>
- </div>
- <div id="homeTasks"><div class="empty">Loading tasks...</div></div>
-</section>
+      <form id="withdrawForm">
+        <label>Amount (৳)</label>
+        <input id="withdrawAmount" type="number" min="1" step="any" required>
 
-<!-- TASKS -->
-<section class="page" id="tasks">
- <div class="page-title">📋 Available Tasks</div>
- <div class="notice">Task সম্পন্ন করার পর Verify বাটনে চাপ দিন। Reward কেবল সার্ভার যাচাইয়ের পর যোগ হবে।</div>
- <div id="taskList"><div class="empty">Loading...</div></div>
-</section>
+        <label>Payment Method</label>
+        <select id="withdrawMethod" required>
+          <option value="bKash">bKash</option>
+          <option value="Nagad">Nagad</option>
+        </select>
 
-<!-- REFERRAL -->
-<section class="page" id="refer">
- <div class="page-title">👥 Refer & Earn</div>
- <div class="card" style="text-align:center">
-  <div style="font-size:45px">🎁</div>
-  <h3>Invite Your Friends</h3>
-  <p class="muted">বন্ধুদের আমন্ত্রণ জানান। তারা Required Channel-এ যোগ দিয়ে যাচাই সম্পন্ন করলে রেফারেল বোনাস পাবেন।</p>
-  <h2 id="refReward">৳ 10</h2>
-  <div class="muted">Referral Reward</div>
-  <div style="height:15px"></div>
-  <input class="input" id="refLink" readonly>
-  <button class="btn full" onclick="copyReferral()">📋 Copy Referral Link</button>
-  <div style="height:10px"></div>
-  <button class="btn light full" onclick="shareReferral()">Share with Friends</button>
- </div>
- <div class="card">
-  <div class="row"><b>Successful Referrals</b><strong id="refCount">0</strong></div>
-  <div class="muted" style="margin-top:8px">প্রকৃত সফল রেফারেল সংখ্যা</div>
- </div>
-</section>
+        <label>Account Number</label>
+        <input id="withdrawAccount" type="text" placeholder="তোমার পেমেন্ট নম্বর" required>
 
-<!-- WALLET -->
-<section class="page" id="wallet">
- <div class="page-title">💳 My Wallet</div>
- <div class="card">
-  <div class="muted">Available Balance</div>
-  <h2 id="walletBalance">৳ 0.00</h2>
-  <div class="notice" id="withdrawRule">Loading withdrawal rules...</div>
+        <button type="submit" id="withdrawBtn">Submit Withdrawal</button>
+      </form>
+    </div>
+  </section>
 
-  <label>Payment Method</label>
-  <select class="input" id="method">
-   <option value="bKash">bKash</option>
-   <option value="Nagad">Nagad</option>
-  </select>
+  <!-- HISTORY -->
+  <section id="history" class="page">
+    <h3 class="section-title">Transaction History</h3>
+    <div id="historyList"><div class="empty">Loading...</div></div>
+  </section>
 
-  <label>Account Number</label>
-  <input class="input" id="account" type="tel"
-   placeholder="01XXXXXXXXX" maxlength="14">
+  <!-- LEADERBOARD -->
+  <section id="leaderboard" class="page">
+    <h3 class="section-title">Leaderboard 🏆</h3>
+    <div id="leaderboardList"><div class="empty">Loading...</div></div>
+  </section>
 
-  <label>Withdraw Amount (BDT)</label>
-  <input class="input" id="amount" type="number"
-   placeholder="Enter amount" min="1">
+  <!-- ADMIN -->
+  <section id="admin" class="page">
+    <h3 class="section-title">Admin Panel <span class="admin-tag">ADMIN</span></h3>
 
-  <button class="btn full" id="withdrawBtn" onclick="withdraw()">
-   Submit Withdrawal Request
-  </button>
- </div>
-</section>
+    <div class="grid">
+      <div class="stat">
+        <span class="muted">Total Users</span>
+        <strong id="adminUsers">0</strong>
+      </div>
+      <div class="stat">
+        <span class="muted">Pending Withdrawals</span>
+        <strong id="adminPending">0</strong>
+      </div>
+    </div>
 
-<!-- HISTORY -->
-<section class="page" id="history">
- <div class="page-title">📜 Transaction History</div>
- <div class="card" id="historyList">
-  <div class="empty">Loading history...</div>
- </div>
-</section>
+    <div class="card" style="margin-top:13px">
+      <h3>➕ Add New Task</h3>
+      <form id="addTaskForm">
+        <label>Task Title</label>
+        <input id="taskTitle" placeholder="Task name" required>
 
-<!-- LEADERBOARD -->
-<section class="page" id="leaderboard">
- <div class="page-title">🏆 Leaderboard</div>
- <div class="card" id="leaderList">
-  <div class="empty">Loading...</div>
- </div>
-</section>
+        <label>Task URL</label>
+        <input id="taskUrl" type="url" placeholder="https://t.me/..." required>
 
-<!-- PROFILE -->
-<section class="page" id="profile">
- <div class="page-title">👤 My Profile</div>
- <div class="card">
-  <div style="font-size:40px;text-align:center">👤</div>
-  <h3 style="text-align:center" id="profileName">User</h3>
-  <p class="muted" style="text-align:center" id="profileId"></p>
-  <div class="list-row row"><span>Balance</span><b id="profileBalance">৳ 0</b></div>
-  <div class="list-row row"><span>Referrals</span><b id="profileRefs">0</b></div>
-  <div class="list-row row"><span>Account</span><b>Active</b></div>
- </div>
- <div class="card">
-  <div class="row"><b>🏆 Leaderboard</b>
-   <button class="btn light" onclick="openPage('leaderboard')">View</button>
-  </div>
- </div>
-</section>
+        <label>Channel Username</label>
+        <input id="taskChannel" placeholder="@channelname" required>
 
-<!-- ADMIN -->
-<section class="page" id="admin">
- <div class="page-title">🛠 Admin Dashboard</div>
- <div class="notice">Admin access server-side permission দিয়ে নিয়ন্ত্রিত।</div>
- <div class="stats">
-  <div class="stat"><small>Total Users</small><strong id="adminUsers">0</strong></div>
-  <div class="stat"><small>Pending Withdrawals</small><strong id="adminPending">0</strong></div>
-  <div class="stat"><small>Active Tasks</small><strong id="adminTasks">0</strong></div>
-  <div class="stat"><small>Active Videos</small><strong id="adminVideos">0</strong></div>
- </div>
- <div class="section-title"><h3>Pending Withdrawals</h3></div>
- <div id="adminWithdrawals"><div class="empty">Loading...</div></div>
-</section>
+        <label>Reward (৳)</label>
+        <input id="taskReward" type="number" min="0.01" step="any" required>
 
-</main>
+        <label>Maximum Users (0 = Unlimited)</label>
+        <input id="taskMaxUsers" type="number" min="0" value="0">
 
-<nav>
- <button class="active" data-page="home" onclick="openPage('home')"><span>🏠</span>Home</button>
- <button data-page="tasks" onclick="openPage('tasks')"><span>📋</span>Tasks</button>
- <button data-page="refer" onclick="openPage('refer')"><span>👥</span>Refer</button>
- <button data-page="wallet" onclick="openPage('wallet')"><span>💰</span>Wallet</button>
- <button data-page="profile" onclick="openPage('profile')"><span>👤</span>Profile</button>
+        <button type="submit" id="addTaskBtn">Add Task</button>
+      </form>
+    </div>
+
+    <h3>Withdrawal Requests</h3>
+    <div id="adminWithdrawals"><div class="empty">Loading...</div></div>
+  </section>
+
+</div>
+
+<!-- NAVIGATION -->
+<nav class="nav">
+  <button class="active" data-page="home" onclick="openPage('home')">🏠<br>Home</button>
+  <button data-page="tasks" onclick="openPage('tasks')">📋<br>Tasks</button>
+  <button data-page="referral" onclick="openPage('referral')">👥<br>Refer</button>
+  <button data-page="withdraw" onclick="openPage('withdraw')">💸<br>Withdraw</button>
+  <button data-page="history" onclick="openPage('history')">📜<br>History</button>
+  <button data-page="leaderboard" onclick="openPage('leaderboard')">🏆<br>Rank</button>
+  <button id="adminNav" class="hidden" data-page="admin" onclick="openPage('admin')">⚙️<br>Admin</button>
 </nav>
 
 <script>
@@ -315,343 +230,458 @@ const tg = window.Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
 
-let config = {};
+const API = "/api";
 let me = null;
-let dashboard = null;
-let tasks = [];
-let history = [];
-let busy = false;
+let config = {};
+let currentTasks = [];
 
-function money(n){
- return "৳ " + Number(n || 0).toFixed(2);
-}
-function escapeHTML(value){
- return String(value ?? "").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- })[c]);
-}
-function toast(message){
- const el=document.getElementById("toast");
- el.textContent=message;
- el.style.display="block";
- clearTimeout(window.toastTimer);
- window.toastTimer=setTimeout(()=>el.style.display="none",2800);
-}
-function notify(message){
- if(tg?.showAlert) tg.showAlert(message);
- else alert(message);
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
 }
 
-async function api(path, options={}){
- const initData=tg?.initData;
- if(!initData) throw new Error("Telegram-এর ভিতর থেকে Mini App খুলুন।");
-
- const response=await fetch("/api"+path,{
-  ...options,
-  headers:{
-   "Content-Type":"application/json",
-   "x-telegram-init-data":initData,
-   ...(options.headers||{})
-  }
- });
-
- let data={};
- try{data=await response.json()}catch{}
- if(!response.ok) throw new Error(data.error||"Request failed");
- return data;
+function money(value) {
+  return "৳" + Number(value || 0).toFixed(2);
 }
 
-function openPage(page){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- const target=document.getElementById(page);
- if(!target)return;
- target.classList.add("active");
+async function api(path, options = {}) {
+  const headers = {
+    "Content-Type":"application/json",
+    "x-telegram-init-data":tg?.initData || "",
+    ...(options.headers || {})
+  };
 
- document.querySelectorAll("nav button").forEach(b=>{
-  b.classList.toggle("active",b.dataset.page===page);
- });
- window.scrollTo(0,0);
-
- if(page==="tasks") loadTasks();
- if(page==="history") loadHistory();
- if(page==="leaderboard") loadLeaderboard();
- if(page==="admin") loadAdmin();
- if(page==="wallet") updateWallet();
-}
-
-async function loadConfig(){
- config=await fetch("/api/config").then(r=>r.json());
- document.getElementById("refReward").textContent=money(config.referralReward);
- document.getElementById("withdrawRule").textContent=
-  "Minimum withdrawal: "+money(config.minWithdraw)+
-  " | Successful referrals required: "+config.minSuccessfulReferrals;
-}
-
-async function loadMe(){
- me=await api("/me");
- const name=me.firstName||me.username||"User";
-
- document.getElementById("username").textContent=name;
- document.getElementById("profileName").textContent=name;
- document.getElementById("profileId").textContent="Telegram ID: "+me.id;
- document.getElementById("refLink").value=me.referralLink;
-
- document.getElementById("refs").textContent=me.successfulRefs;
- document.getElementById("refCount").textContent=me.successfulRefs;
- document.getElementById("profileRefs").textContent=me.successfulRefs;
-
- if(me.isAdmin){
-  const adminButton=document.createElement("button");
-  adminButton.dataset.page="admin";
-  adminButton.innerHTML="<span>🛠</span>Admin";
-  adminButton.onclick=()=>openPage("admin");
-  document.querySelector("nav").appendChild(adminButton);
- }
-}
-
-async function loadDashboard(){
- dashboard=await api("/dashboard");
- document.getElementById("balance").textContent=money(dashboard.balance);
- document.getElementById("walletBalance").textContent=money(dashboard.balance);
- document.getElementById("earned").textContent=money(dashboard.totalEarned);
- document.getElementById("completed").textContent=dashboard.completedTasks;
- document.getElementById("withdrawn").textContent=money(dashboard.totalWithdraw);
- document.getElementById("profileBalance").textContent=money(dashboard.balance);
-}
-
-function taskHTML(task){
- const done=Number(task.done)===1;
- const title=escapeHTML(task.title);
- const reward=money(task.reward);
- const url=escapeHTML(task.url);
-
- return `
- <div class="card">
-  <div class="task">
-   <div class="task-icon">📢</div>
-   <div class="task-info">
-    <h4>${title}</h4>
-    <small>Reward: ${reward}</small><br>
-    <small>${done?"Completed":"Join channel and verify"}</small>
-   </div>
-   <button class="btn ${done?"green":""}"
-    ${done?"disabled":""}
-    onclick="taskAction(${Number(task.id)},'${url}')">
-    ${done?"Done":"Join"}
-   </button>
-  </div>
-  ${!done?`
-   <button class="btn light full" style="margin-top:12px"
-    onclick="verifyTask(${Number(task.id)})">✓ Verify Task</button>
-  `:""}
- </div>`;
-}
-
-async function loadTasks(){
- try{
-  tasks=await api("/tasks");
-  const html=tasks.length?tasks.map(taskHTML).join(''):
-   '<div class="empty">এখন কোনো Active Task নেই।</div>';
-
-  document.getElementById("taskList").innerHTML=html;
-  document.getElementById("homeTasks").innerHTML=
-   tasks.slice(0,3).length?tasks.slice(0,3).map(taskHTML).join(''):
-   '<div class="empty">কোনো Task পাওয়া যায়নি।</div>';
- }catch(e){notify(e.message)}
-}
-
-function taskAction(id,url){
- const task=tasks.find(t=>Number(t.id)===id);
- if(!task)return;
- if(task.url){
-  if(tg?.openTelegramLink && task.url.startsWith("https://t.me/")){
-   tg.openTelegramLink(task.url);
-  }else{
-   window.open(task.url,"_blank");
-  }
- }
- toast("Channel Join করার পর Verify চাপুন।");
-}
-
-async function verifyTask(id){
- try{
-  const result=await api("/tasks/"+id+"/verify",{method:"POST"});
-  toast("Task complete! Reward: "+money(result.reward));
-  await Promise.all([loadMe(),loadDashboard(),loadTasks()]);
- }catch(e){notify(e.message)}
-}
-
-async function copyReferral(){
- const link=document.getElementById("refLink").value;
- try{
-  await navigator.clipboard.writeText(link);
-  toast("Referral link copied!");
- }catch{
-  const input=document.getElementById("refLink");
-  input.select();
-  document.execCommand("copy");
-  toast("Referral link copied!");
- }
-}
-
-function shareReferral(){
- const link=document.getElementById("refLink").value;
- const shareUrl="https://t.me/share/url?url="+encodeURIComponent(link);
- if(tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
- else window.open(shareUrl,"_blank");
-}
-
-function updateWallet(){
- document.getElementById("walletBalance").textContent=
-  money(dashboard?.balance||0);
-}
-
-async function withdraw(){
- if(busy)return;
- const method=document.getElementById("method").value;
- const account=document.getElementById("account").value.trim();
- const amount=Number(document.getElementById("amount").value);
- if(!account||!amount)return notify("সব তথ্য পূরণ করুন।");
-
- busy=true;
- const btn=document.getElementById("withdrawBtn");
- btn.disabled=true;
- btn.textContent="Submitting...";
-
- try{
-  const result=await api("/withdraw",{
-   method:"POST",
-   body:JSON.stringify({method,account,amount})
+  const response = await fetch(API + path, {
+    ...options,
+    headers
   });
-  notify(result.message||"Withdrawal request submitted.");
-  document.getElementById("account").value="";
-  document.getElementById("amount").value="";
-  await Promise.all([loadDashboard(),loadHistory()]);
- }catch(e){notify(e.message)}
- finally{
-  busy=false;
-  btn.disabled=false;
-  btn.textContent="Submit Withdrawal Request";
- }
-}
 
-async function loadHistory(){
- try{
-  history=await api("/history");
-  const el=document.getElementById("historyList");
-  if(!history.length){
-   el.innerHTML='<div class="empty">এখনো কোনো Withdrawal নেই।</div>';
-   return;
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("Server response বুঝতে সমস্যা হয়েছে।");
   }
-  el.innerHTML=history.map(h=>`
-   <div class="list-row row">
-    <div>
-     <b>${money(h.amount)}</b>
-     <div class="muted">${escapeHTML(h.method)} · ${escapeHTML(h.created_at)}</div>
-    </div>
-    <span class="status ${escapeHTML(h.status)}">${escapeHTML(h.status)}</span>
-   </div>
-  `).join("");
- }catch(e){notify(e.message)}
+
+  if (!response.ok) {
+    throw new Error(data.error || "Request failed");
+  }
+
+  return data;
 }
 
-async function loadLeaderboard(){
- try{
-  const users=await api("/leaderboard");
-  document.getElementById("leaderList").innerHTML=users.length?
-   users.map((u,i)=>`
-    <div class="list-row row">
-     <div><b>${i+1}. ${escapeHTML(u.first_name||u.username||"User")}</b></div>
-     <b>${u.successful_refs} Referrals</b>
-    </div>
-   `).join(""):'<div class="empty">No leaderboard data.</div>';
- }catch(e){notify(e.message)}
+function notify(message) {
+  if (tg?.showAlert) tg.showAlert(message);
+  else alert(message);
 }
 
-async function loadAdmin(){
- if(!me?.isAdmin)return;
- try{
-  const [s,w]=await Promise.all([
-   api("/admin/summary"),api("/admin/withdrawals")
-  ]);
-  document.getElementById("adminUsers").textContent=s.users;
-  document.getElementById("adminPending").textContent=s.pending;
-  document.getElementById("adminTasks").textContent=s.tasks;
-  document.getElementById("adminVideos").textContent=s.videos;
+function openPage(page) {
+  if (page === "admin" && !me?.isAdmin) {
+    notify("Admin access নেই।");
+    return;
+  }
 
-  const pending=w.filter(x=>x.status==="pending");
-  document.getElementById("adminWithdrawals").innerHTML=
-   pending.length?pending.map(x=>`
-    <div class="card">
-     <b>${money(x.amount)}</b>
-     <p class="muted">User: ${escapeHTML(x.user_id)}</p>
-     <p class="muted">${escapeHTML(x.method)}: ${escapeHTML(x.account)}</p>
-     <div class="row">
-      <button class="btn green" onclick="updateWithdrawal(${x.id},'paid')">Approve</button>
-      <button class="btn" style="background:#e44c65" onclick="updateWithdrawal(${x.id},'rejected')">Reject</button>
-     </div>
-    </div>
-   `).join(""):'<div class="empty">No pending withdrawals.</div>';
- }catch(e){notify(e.message)}
-}
-
-async function updateWithdrawal(id,status){
- if(!confirm("Are you sure?"))return;
- try{
-  await api("/admin/withdrawals/"+id+"/status",{
-   method:"POST",body:JSON.stringify({status})
+  document.querySelectorAll(".page").forEach(el => {
+    el.classList.remove("active");
   });
-  toast("Withdrawal updated.");
-  loadAdmin();
- }catch(e){notify(e.message)}
+
+  document.getElementById(page)?.classList.add("active");
+
+  document.querySelectorAll(".nav button").forEach(el => {
+    el.classList.toggle("active", el.dataset.page === page);
+  });
+
+  if (page === "tasks") loadTasks();
+  if (page === "history") loadHistory();
+  if (page === "leaderboard") loadLeaderboard();
+  if (page === "admin" && me?.isAdmin) loadAdmin();
 }
 
-async function init(){
- try{
-  if(!tg?.initData){
-   document.body.innerHTML='<div class="empty">Please open this Mini App through Telegram.</div>';
-   return;
+async function loadConfig() {
+  try {
+    config = await api("/config");
+    document.getElementById("minWithdraw").textContent =
+      money(config.minWithdraw);
+  } catch (err) {
+    console.error(err);
   }
-  await loadConfig();
-  await loadMe();
-  await Promise.all([loadDashboard(),loadTasks()]);
- }catch(e){
-  document.body.innerHTML=`
-   <div style="padding:30px;text-align:center">
-    <h2>⚠️ Unable to Load</h2>
-    <p>${escapeHTML(e.message)}</p>
-    <button class="btn" onclick="location.reload()">Try Again</button>
-   </div>`;
- }
-}async function addTask() {
-  const title = document.getElementById("newTaskTitle").value.trim();
-  const url = document.getElementById("newTaskUrl").value.trim();
-  const reward = Number(document.getElementById("newTaskReward").value);
-  const channel = document.getElementById("newTaskChannel").value.trim();
+}
 
-  if (!title || !url || !reward || reward <= 0) {
-    return notify("সব তথ্য সঠিকভাবে পূরণ করুন।");
+async function loadMe() {
+  const data = await api("/me");
+  me = data;
+
+  const user = data.user || {};
+
+  document.getElementById("welcome").textContent =
+    "স্বাগতম, " + (user.first_name || "User");
+
+  document.getElementById("balance").textContent =
+    money(user.balance);
+
+  document.getElementById("referrals").textContent =
+    user.successful_refs || 0;
+
+  document.getElementById("refCount").textContent =
+    user.successful_refs || 0;
+
+  if (data.isAdmin) {
+    document.getElementById("adminNav").classList.remove("hidden");
   }
+}
+
+async function loadDashboard() {
+  const data = await api("/dashboard");
+
+  document.getElementById("balance").textContent =
+    money(data.balance);
+
+  document.getElementById("completedTasks").textContent =
+    data.completedTasks || 0;
+
+  document.getElementById("referrals").textContent =
+    data.successfulRefs || 0;
+
+  document.getElementById("refCount").textContent =
+    data.successfulRefs || 0;
+}
+
+async function loadTasks() {
+  const list = document.getElementById("taskList");
+  list.innerHTML = '<div class="empty">Loading...</div>';
 
   try {
-    await api("/admin/tasks", {
-      method: "POST",
-      body: JSON.stringify({ title, url, reward, channel })
+    const data = await api("/tasks");
+    currentTasks = Array.isArray(data.tasks) ? data.tasks : [];
+
+    if (!currentTasks.length) {
+      list.innerHTML = '<div class="empty">এখন কোনো Task নেই।</div>';
+      return;
+    }
+
+    list.innerHTML = currentTasks.map(task => `
+      <div class="card">
+        <div class="task-title">${escapeHTML(task.title)}</div>
+        <div class="task-info">
+          Reward: <b>${money(task.reward)}</b>
+        </div>
+        <div class="task-info">
+          Completed: ${Number(task.completed || 0)}
+          ${Number(task.max_users || 0) > 0
+            ? " / " + Number(task.max_users)
+            : " / Unlimited"}
+        </div>
+        <div class="task-actions">
+          <button onclick="taskAction(${Number(task.id)})">Join Task</button>
+          <button class="secondary" onclick="verifyTask(${Number(task.id)})">
+            Verify
+          </button>
+        </div>
+      </div>
+    `).join("");
+
+  } catch (err) {
+    list.innerHTML = `<div class="empty">${escapeHTML(err.message)}</div>`;
+  }
+}
+
+function taskAction(id) {
+  const task = currentTasks.find(t => Number(t.id) === Number(id));
+  if (!task) return;
+
+  if (!task.url) {
+    notify("Task URL পাওয়া যায়নি।");
+    return;
+  }
+
+  if (tg?.openTelegramLink && task.url.includes("t.me/")) {
+    tg.openTelegramLink(task.url);
+  } else if (tg?.openLink) {
+    tg.openLink(task.url);
+  } else {
+    window.open(task.url, "_blank");
+  }
+}
+
+async function verifyTask(id) {
+  if (!confirm("তুমি কি Task-এর Channel-এ Join করেছ?")) return;
+
+  try {
+    const result = await api(`/tasks/${id}/complete`, {
+      method:"POST",
+      body:JSON.stringify({})
     });
 
-    notify("Task added successfully!");
-    document.getElementById("newTaskTitle").value = "";
-    document.getElementById("newTaskUrl").value = "";
-    document.getElementById("newTaskReward").value = "";
-    document.getElementById("newTaskChannel").value = "";
-
+    notify(result.message || "Task verified! Reward added.");
     await loadTasks();
-  } catch (error) {
-    notify(error.message);
+    await loadMe();
+    await loadDashboard();
+
+  } catch (err) {
+    notify(err.message);
   }
- }
-init();
+}
+
+function copyReferral() {
+  const input = document.getElementById("refLink");
+  if (!input.value) {
+    notify("Referral link পাওয়া যায়নি।");
+    return;
+  }
+
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(input.value)
+      .then(() => notify("Referral link copied!"))
+      .catch(() => {
+        input.select();
+        document.execCommand("copy");
+        notify("Copied!");
+      });
+  } else {
+    input.select();
+    document.execCommand("copy");
+    notify("Copied!");
+  }
+}
+
+function setupReferral() {
+  const username = config.app?.botUsername || "";
+  const userId = me?.user?.id;
+
+  if (username && userId) {
+    document.getElementById("refLink").value =
+      `https://t.me/${username}?start=${userId}`;
+  } else {
+    document.getElementById("refLink").value =
+      "Bot username পাওয়া যায়নি";
+  }
+}
+
+document.getElementById("withdrawForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const btn = document.getElementById("withdrawBtn");
+  btn.disabled = true;
+
+  try {
+    const amount = Number(document.getElementById("withdrawAmount").value);
+    const method = document.getElementById("withdrawMethod").value;
+    const account = document.getElementById("withdrawAccount").value.trim();
+
+    if (!amount || amount <= 0 || !account) {
+      throw new Error("সঠিক তথ্য দাও।");
+    }
+
+    await api("/withdraw", {
+      method:"POST",
+      body:JSON.stringify({amount, method, account})
+    });
+
+    notify("Withdrawal request submitted!");
+    e.target.reset();
+    await loadMe();
+    await loadDashboard();
+
+  } catch (err) {
+    notify(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function loadHistory() {
+  const box = document.getElementById("historyList");
+  box.innerHTML = '<div class="empty">Loading...</div>';
+
+  try {
+    const data = await api("/history");
+    const history = Array.isArray(data.history) ? data.history : [];
+
+    if (!history.length) {
+      box.innerHTML = '<div class="empty">কোনো History নেই।</div>';
+      return;
+    }
+
+    box.innerHTML = history.map(item => `
+      <div class="card">
+        <div class="row-between">
+          <b>${escapeHTML(item.title || item.type || "Transaction")}</b>
+          <b>${money(item.amount || item.reward)}</b>
+        </div>
+        <p class="muted">
+          ${escapeHTML(item.status || item.created_at || "")}
+        </p>
+      </div>
+    `).join("");
+
+  } catch (err) {
+    box.innerHTML = `<div class="empty">${escapeHTML(err.message)}</div>`;
+  }
+}
+
+async function loadLeaderboard() {
+  const box = document.getElementById("leaderboardList");
+  box.innerHTML = '<div class="empty">Loading...</div>';
+
+  try {
+    const data = await api("/leaderboard");
+    const users = Array.isArray(data.users) ? data.users : [];
+
+    if (!users.length) {
+      box.innerHTML = '<div class="empty">Leaderboard খালি।</div>';
+      return;
+    }
+
+    box.innerHTML = users.map((user, index) => `
+      <div class="card row-between">
+        <div>
+          <b>#${index + 1} ${escapeHTML(user.first_name || user.username || "User")}</b>
+        </div>
+        <b>${money(user.balance)}</b>
+      </div>
+    `).join("");
+
+  } catch (err) {
+    box.innerHTML = `<div class="empty">${escapeHTML(err.message)}</div>`;
+  }
+}
+
+document.getElementById("addTaskForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if (!me?.isAdmin) {
+    notify("Admin access নেই।");
+    return;
+  }
+
+  const btn = document.getElementById("addTaskBtn");
+  btn.disabled = true;
+
+  try {
+    const task = {
+      title:document.getElementById("taskTitle").value.trim(),
+      url:document.getElementById("taskUrl").value.trim(),
+      channel:document.getElementById("taskChannel").value.trim(),
+      reward:Number(document.getElementById("taskReward").value),
+      maxUsers:Number(document.getElementById("taskMaxUsers").value || 0)
+    };
+
+    if (!task.channel || !task.title || !task.url || task.reward <= 0) {
+      throw new Error("সব তথ্য সঠিকভাবে পূরণ করো।");
+    }
+
+    await api("/admin/tasks", {
+      method:"POST",
+      body:JSON.stringify(task)
+    });
+
+    notify("নতুন Task যোগ হয়েছে!");
+    e.target.reset();
+    await loadTasks();
+
+  } catch (err) {
+    notify(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function loadAdmin() {
+  if (!me?.isAdmin) return;
+
+  try {
+    const [stats, withdrawalData] = await Promise.all([
+      api("/admin/stats"),
+      api("/admin/withdrawals")
+    ]);
+
+    document.getElementById("adminUsers").textContent =
+      stats.users || 0;
+
+    document.getElementById("adminPending").textContent =
+      stats.pending || 0;
+
+    const withdrawals = Array.isArray(withdrawalData.withdrawals)
+      ? withdrawalData.withdrawals : [];
+
+    const box = document.getElementById("adminWithdrawals");
+
+    if (!withdrawals.length) {
+      box.innerHTML = '<div class="empty">কোনো Withdrawal request নেই।</div>';
+      return;
+    }
+
+    box.innerHTML = withdrawals.map(w => `
+      <div class="card">
+        <b>Request #${Number(w.id)}</b>
+        <p class="muted">
+          User: ${escapeHTML(w.user_id || "")}<br>
+          Amount: ${money(w.amount)}<br>
+          Method: ${escapeHTML(w.method || "")}<br>
+          Account: ${escapeHTML(w.account || "")}<br>
+          Status: ${escapeHTML(w.status || "pending")}
+        </p>
+        ${String(w.status || "pending") === "pending" ? `
+          <div class="task-actions">
+            <button onclick="updateWithdrawal(${Number(w.id)},'paid')">Approve</button>
+            <button class="danger" onclick="updateWithdrawal(${Number(w.id)},'rejected')">Reject</button>
+          </div>
+        ` : ""}
+      </div>
+    `).join("");
+
+  } catch (err) {
+    document.getElementById("adminWithdrawals").innerHTML =
+      `<div class="empty">${escapeHTML(err.message)}</div>`;
+  }
+}
+
+async function updateWithdrawal(id, status) {
+  if (!me?.isAdmin) return;
+
+  if (!confirm("এই Withdrawal request-এর status পরিবর্তন করবে?")) return;
+
+  try {
+    await api(`/admin/withdrawals/${id}/status`, {
+      method:"POST",
+      body:JSON.stringify({status})
+    });
+
+    notify("Withdrawal status updated!");
+    loadAdmin();
+    loadMe();
+    loadDashboard();
+
+  } catch (err) {
+    notify(err.message);
+  }
+}
+
+async function startApp() {
+  try {
+    if (!tg?.initData) {
+      document.body.innerHTML =
+        '<div class="container"><div class="card">Telegram Bot-এর Mini App থেকে Open করো।</div></div>';
+      return;
+    }
+
+    await loadConfig();
+    await loadMe();
+    await loadDashboard();
+    setupReferral();
+
+  } catch (err) {
+    document.body.innerHTML =
+      `<div class="container"><div class="card">
+        <h3>App Loading Error</h3>
+        <p>${escapeHTML(err.message)}</p>
+        <p class="muted">Telegram থেকে আবার Mini App Open করো।</p>
+      </div></div>`;
+  }
+}
+
+startApp();
 </script>
 </body>
-    </html>
+         </html>
