@@ -290,11 +290,96 @@ app.get("/api/tasks", (req, res) => {
 });
 
 // COMPLETE TASK
-app.post("/api/tasks/:id/complete", (req, res) => {
-  const task = db.prepare(`
-    SELECT * FROM tasks WHERE id=? AND active=1
-  `).get(req.params.id);
+app.post("/api/tasks/:id/complete", (req, res) => {// COMPLETE TASK - VERIFY CHANNEL MEMBERSHIP
+app.post("/api/tasks/:id/complete", async (req, res) => {
+  try {
+    const task = db.prepare(`
+      SELECT * FROM tasks WHERE id=? AND active=1
+    `).get(req.params.id);
 
+    if (!task) {
+      return res.status(404).json({
+        error: "Task not found."
+      });
+    }
+
+    // Check if already completed
+    const already = db.prepare(`
+      SELECT id FROM task_completions
+      WHERE user_id=? AND task_id=?
+    `).get(req.user.id, task.id);
+
+    if (already) {
+      return res.status(400).json({
+        error: "Task already completed."
+      });
+    }
+
+    // Check task channel
+    if (task.channel && task.channel.trim()) {
+      try {
+        const member = await bot.api.getChatMember(
+          task.channel.trim(),
+          req.user.id
+        );
+
+        if (!["member", "administrator", "creator"].includes(member.status)) {
+          return res.status(403).json({
+            error: "আগে Channel-এ Join করুন।"
+          });
+        }
+      } catch (err) {
+        console.error("Task membership check failed:", err.message);
+
+        return res.status(403).json({
+          error: "Channel membership যাচাই করা যাচ্ছে না। Admin-এর সঙ্গে যোগাযোগ করুন।"
+        });
+      }
+    } else {
+      return res.status(400).json({
+        error: "এই Task-এর Channel সেট করা নেই।"
+      });
+    }
+
+    // Check task limit
+    if (task.max_users > 0 && task.completed >= task.max_users) {
+      return res.status(400).json({
+        error: "Task limit reached."
+      });
+    }
+
+    // Add reward only after successful membership check
+    const tx = db.transaction(() => {
+      db.prepare(`
+        INSERT INTO task_completions (user_id, task_id)
+        VALUES (?, ?)
+      `).run(req.user.id, task.id);
+
+      db.prepare(`
+        UPDATE users SET balance=balance+? WHERE id=?
+      `).run(task.reward, req.user.id);
+
+      db.prepare(`
+        UPDATE tasks SET completed=completed+1 WHERE id=?
+      `).run(task.id);
+    });
+
+    tx();
+
+    res.json({
+      ok: true,
+      reward: task.reward,
+      message: "Task verified successfully!"
+    });
+
+  } catch (err) {
+    console.error("TASK VERIFY ERROR:", err);
+
+    res.status(500).json({
+      error: "Task verification failed."
+    });
+  }
+});
   if (!task) return res.status(404).json({ error: "Task not found." });
 
   const already = db.prepare(`
